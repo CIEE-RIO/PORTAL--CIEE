@@ -1,35 +1,41 @@
-export function createUnitFilter(filter, onChange) {
+export function createDashboardFilter(filter, onChange) {
   const summary = filter.querySelector("summary");
-  const summaryText = filter.querySelector("#unidadeFilterSummary");
-  const options = filter.querySelector("#unidadeFilterOptions");
+  const summaryText = summary.querySelector("span");
+  const options = filter.querySelector(".filter-options");
+  const allLabel = summaryText.textContent;
+
+  function selectedLabels() {
+    return Array.from(options.querySelectorAll("input:checked"), input => input.parentElement.textContent);
+  }
 
   function selected() {
     return new Set(Array.from(options.querySelectorAll("input:checked"), input => input.value));
   }
 
   function updateSummary() {
-    const units = selected();
-    summaryText.textContent = units.size > 1
-      ? units.size + " selecionadas"
-      : [...units][0] || "Todas";
+    const labels = selectedLabels();
+    summaryText.textContent = labels.length > 1
+      ? labels.length + " " + filter.dataset.countLabel
+      : labels[0] || allLabel;
+    summary.title = labels.join(", ");
   }
 
-  function setOptions(units) {
+  function setOptions(values, format = String) {
     const previous = selected();
-    const entries = units.map(unit => {
+    const entries = values.map(value => {
       const label = document.createElement("label");
       label.className = "multi-filter-option";
       const input = document.createElement("input");
       input.type = "checkbox";
-      input.value = unit;
-      input.checked = previous.has(unit);
-      label.append(input, unit);
+      input.value = String(value);
+      input.checked = previous.has(input.value);
+      label.append(input, format(value));
       return label;
     });
     if (!entries.length) {
       const empty = document.createElement("p");
       empty.className = "multi-filter-empty mb-0";
-      empty.textContent = "Nenhuma unidade disponível.";
+      empty.textContent = "Nenhuma opção disponível.";
       entries.push(empty);
     }
     options.replaceChildren(...entries);
@@ -48,7 +54,7 @@ export function createUnitFilter(filter, onChange) {
     updateSummary();
     onChange();
   });
-  filter.querySelector("#resetUnidades").addEventListener("click", () => {
+  filter.querySelector(".filter-reset").addEventListener("click", () => {
     clear();
     onChange();
   });
@@ -62,5 +68,5 @@ export function createUnitFilter(filter, onChange) {
     summary.focus();
   });
 
-  return { selected, setOptions, clear };
+  return { selected, selectedLabels, setOptions, clear };
 }
