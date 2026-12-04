@@ -573,6 +573,10 @@
 
     window.portalAuth = {
         obterSessao,
+        obterFirestoreAutenticado: async () => {
+            await exigirUsuarioAuthAtivo();
+            return obterFirebase();
+        },
         listarUsuarios,
         salvarUsuario,
         removerUsuario,
